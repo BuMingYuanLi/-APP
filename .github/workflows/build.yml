@@ -13,8 +13,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      # 本仓库是 SHA-256 格式，actions/checkout@v4 拉取会失败，所以直接下载源码包
+      - name: 下载源码
+        run: |
+          set -o pipefail
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" | tar xz --strip-components=1
+          ls -A
 
       - uses: actions/setup-java@v4
         with:
@@ -48,6 +55,4 @@ jobs:
           unzip -l gongan-shuati.apk | grep assets/
 
       - name: 发布下载
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "v1.0.${{ github.run_number }}" gongan-shuati.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "工安刷题 1.0.${{ github.run_number }}" --notes "安卓 8.0 以上可用。下载 gongan-shuati.apk，在手机上点开安装。"
+        run: gh release create "v1.0.${{ github.run_number }}" gongan-shuati.apk --repo "$GITHUB_REPOSITORY" --title "工安刷题 1.0.${{ github.run_number }}" --notes "安卓 8.0 以上可用。下载 gongan-shuati.apk，在手机上点开安装。"
