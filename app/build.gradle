@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+
+def runNo = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer
+
+android {
+  namespace 'com.iiot.quiz'
+  compileSdk 35
+  defaultConfig {
+    applicationId 'com.iiot.quiz'
+    minSdk 26
+    targetSdk 34
+    versionCode runNo
+    versionName "1.0.$runNo"
+  }
+  buildTypes {
+    release { signingConfig signingConfigs.debug }
+  }
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+  lint { checkReleaseBuilds false }
+}
